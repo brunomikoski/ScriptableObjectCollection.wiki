@@ -1,5 +1,5 @@
 Welcome to the ScriptableObjectCollection wiki!
 
 
-# FAQ
+# [FAQ](https://github.com/badawe/ScriptableObjectCollection/wiki/FAQ)
 
