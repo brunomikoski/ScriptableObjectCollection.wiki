@@ -22,7 +22,7 @@ When your collection it's selected you can Add/Remove items and re-organize thei
 
 ## Exposing References to Collectable Items
 When you add a reference to a Collectable you may choose how you want this to be displayed, there are two options for now: `DropDown` / `AsReference`, reference its exactly what you would expect, the user should assign this reference by selecting inside the project, and the default one `DropDown` display all the available options in a drop-down:
-![https://github.com/badawe/ScriptableObjectCollection/blob/master/Documentation~/property-drawer.gif](DropDown for selecting Collectable Values)
+![DropDown for selecting Collectable Values](https://github.com/badawe/ScriptableObjectCollection/blob/master/Documentation~/property-drawer.gif)
 
 
 ## Static Code Generation File
