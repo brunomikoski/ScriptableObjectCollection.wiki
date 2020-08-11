@@ -24,9 +24,12 @@ When your collection it's selected you can Add/Remove items and re-organize thei
 When you add a reference to a Collectable you may choose how you want this to be displayed, there are two options for now: `DropDown` / `AsReference`, reference its exactly what you would expect, the user should assign this reference by selecting inside the project, and the default one `DropDown` display all the available options in a drop-down:
 ![DropDown for selecting Collectable Values](https://github.com/badawe/ScriptableObjectCollection/blob/master/Documentation~/property-drawer.gif)
 
-
 ## Static Code Generation File
 You can generate a static file that will enable you to access any of your collections by code, for doing that, just click on the `Generate Static File` on Inspector:
 ![Static access to your items](https://github.com/badawe/ScriptableObjectCollection/blob/master/Documentation~/code-access.gif)
 
 For non automatically loaded items, I suggest using the TryGetAccess static generation type, you can define this on the `CollectionRegistry` file, this will provide TryGet methods instead of direct access to the collections itself, I think this helps since those objects can be not loaded in memory, so you are more conscious about it.
+
+
+## Dealing with Addressables / AssetBundles
+Any addressable asset that has a reference to a `scriptableObject`, when is bundled a copy of that scriptable object will be created inside of the bundle, so if you are not doing anything fancy with the `scriptableObject` should be fine, but if you are updating references or anything else, I recommend using the indirect reference. When creating a new Collection by the wizard, make sure you let the `Generate Indirect Access` toggle on, and when adding references inside the scriptable objects, make sure you use the `CollectableIndirectReferece` this only store the GUIDs of the target collectable without the actual reference to the object, so avoiding creating a relationship between items and avoiding bundling then together. 
