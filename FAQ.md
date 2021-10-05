@@ -25,6 +25,7 @@ When you add a reference to a Collectable you may choose how you want this to be
 There are two Draw Types for now:
 - `DropDown` the default option which displays all the available options in a convenient drop-down, like an enum field
 - `AsReference` standard Scriptable Object field where you select the asset in a browser
+
 ![DropDown for selecting Collectable Values](https://github.com/badawe/ScriptableObjectCollection/blob/master/Documentation~/property-drawer.gif)
 
 ## Static Code Generation File
