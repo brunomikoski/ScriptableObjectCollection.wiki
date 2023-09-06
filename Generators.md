@@ -18,7 +18,7 @@ Create a new script file that will hold the generator code. We recommend naming 
 
 ### Step 3: Define an item template
 
-Firstly we need a basic "item template" class that will be the thing that the generator generates. This is a simple way to let you express to the system what items should exist and with which properties, without having to worry about getters and setters on the real collection items. It simplifies the syntax quite a bit.
+Firstly we need a basic "item template" class that will be the thing that the generator generates. This is a simple way to let you express to the system what items should exist and with which fields, without having to worry about getters and setters on the real collection items. It simplifies the syntax quite a bit.
 
 Here's what an item template would look like for scene configs that have a name and a path. Note that it should inherit from `ItemTemplate`, which defines the `name` field.
 
@@ -33,6 +33,8 @@ Here's what an item template would look like for scene configs that have a name 
 ```
 
 > **NOTE:** If your collection items won't have any special fields and will have only the name, the class can be empty. You could choose not to define a custom template type at all and use `ItemTemplate` directly, but it's not a bad idea to define a template type regardless because it allows you to easily add fields later.
+
+> **NOTE:** Make sure you define fields and not properties to hold this data.
 
 ### Step 4: Define a generator
 Now that you have an item template, we can define the generator itself. It's a pure C# class that should implement the `IScriptableObjectCollectionGenerator` interface. The interface is generic and requires you to specify two types:
