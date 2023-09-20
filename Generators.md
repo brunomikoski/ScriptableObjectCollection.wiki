@@ -14,45 +14,57 @@ Think about whether the items should define any extra fields that you'd want to 
 
 ### Step 2: Create a new generator
 
-Create a new script file that will hold the generator code. We recommend naming it after the type of items you will generate + the "Generator" suffix, so for example `TagConfigGenerator`. Note that this file needs to be in an `Editor` folder. You will need to define two classes in here.
+![image](https://github.com/brunomikoski/ScriptableObjectCollection/assets/3997055/17c0acf0-f3ba-46ec-829f-58752c5839a3)
 
-### Step 3: Define an item template
+Go to your collection and use the Generator Wizard to create a new generator.
 
-Firstly we need a basic "item template" class that will be the thing that the generator generates. This is a simple way to let you express to the system what items should exist and with which fields, without having to worry about getters and setters on the real collection items. It simplifies the syntax quite a bit.
+### Step 3: Implement the generator logic
 
-Here's what an item template would look like for scene configs that have a name and a path. Note that it should inherit from `ItemTemplate`, which defines the `name` field.
+Your newly created generator should look something like this:
 
 ```cs
     /// <summary>
-    /// Template that informs the generator what items to generate and with which fields.
+    /// Template for SOC items to generate. Any values assigned here will be copied over to the corresponding SOC item.
+    /// This syntax lets you specify which items should exist and with which fields, without having to create instances
+    /// of your SOC items, which would have a lot of overhead and would force you to have public setters for everything.
     /// </summary>
-    public sealed class SceneConfigTemplate : ItemTemplate
+    public sealed class TagConfigTemplate : ItemTemplate
     {
-        public string path;
+        // TODO: Define any fields here for the generated items. The fields of the SOC items will be updated accordingly.
+        // public string path;
+    }
+    
+    /// <summary>
+    /// Automatically generates SOC items.
+    /// </summary>
+    public sealed class TagConfigGenerator
+        : IScriptableObjectCollectionGenerator<TagConfigCollection, TagConfigTemplate>
+    {
+        public bool ShouldRemoveNonGeneratedItems => true;
+
+        public void GetItemTemplates(List<TagConfigTemplate> templates, TagConfigCollection collection)
+        {
+            // TODO: Create instances of the template for every item that should exist in the collection
+            templates.Add(new TagConfigTemplate { name = "Hello world" });
+        }
     }
 ```
 
-> **NOTE:** If your collection items won't have any special fields and will have only the name, the class can be empty. You could choose not to define a custom template type at all and use `ItemTemplate` directly, but it's not a bad idea to define a template type regardless because it allows you to easily add fields later.
-
-> **NOTE:** Make sure you define fields and not properties to hold this data.
-
-### Step 4: Define a generator
-Now that you have an item template, we can define the generator itself. It's a pure C# class that should implement the `IScriptableObjectCollectionGenerator` interface. The interface is generic and requires you to specify two types:
-* `CollectionType`, the type of collection for which to generate items
-* `TemplateType`, the type of template to use to specify which items should exist
-
-Once you've created a class and implemented the interface, let your IDE generate missing properties and method.
-
-You will be asked to implement a property and a method:
-
-The `bool ShouldRemoveNonGeneratedItems { get; }` property lets you specify whether it should remove any items in the collection that your generator doesn't specify any more. It makes sense to return `true` if you want a 1:1 mapping of the source data.
+The `bool ShouldRemoveNonGeneratedItems { get; }` property lets you specify whether it should remove any items in the collection that your generator doesn't specify any more. It makes sense to return `true` if you want a 1:1 mapping of the source data. If users need to manually add items to the collection, you should return `false`.
 
 
-The `void GetItemTemplates(List<TemplateType> templates, CollectionType collection);` method is the meat of the generator logic and generates item templates for all the items that are supposed to exist. The system will then make sure corresponding items are created or updated.
+The `void GetItemTemplates(List<TemplateType> templates, CollectionType collection);` method is the meat of the generator logic and generates item templates for all the items that are supposed to exist. The system will then make sure corresponding items are created or updated in the collection.
 
 A simple tag generator might then look something like this:
 
 ```cs
+    /// <summary>
+    /// Template for tag SOC items to generate.
+    /// </summary>
+    public sealed class TagConfigTemplate : ItemTemplate
+    {
+    }
+
     /// <summary>
     /// Automatically generates Tag Configs based on the Tags defined in the Unity project.
     /// </summary>
