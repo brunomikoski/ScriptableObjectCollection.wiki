@@ -108,3 +108,10 @@ So if you wish to make a Scriptable Object usable, you need only make your class
     }
 #endregion ISOCItem implementation
 ```
+You can now define a collection like so:
+```cs
+    [CreateAssetMenu(menuName = "ScriptableObject Collection/Collections/Create SomeCustomScriptableObjectCollection", fileName = "SomeCustomScriptableObjectCollection", order = 0)]
+    public class SomeCustomScriptableObjectCollection : ScriptableObjectCollection<SomeCustomScriptableObject>
+    {
+    }
+```
