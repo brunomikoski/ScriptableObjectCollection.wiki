@@ -37,3 +37,74 @@ For non automatically loaded items, I suggest using the TryGetAccess static gene
 
 ## Dealing with Addressables / AssetBundles
 Any addressable asset that has a reference to a `scriptableObject`, when is bundled a copy of that scriptable object will be created inside of the bundle, so if you are not doing anything fancy with the `scriptableObject` should be fine, but if you are updating references or anything else, I recommend using the indirect reference. When creating a new Collection by the wizard, make sure you let the `Generate Indirect Access` toggle on, and when adding references inside the scriptable objects, make sure you use the `CollectableIndirectReferece` this only store the GUIDs of the target collectable without the actual reference to the object, so avoiding creating a relationship between items and avoiding bundling then together. 
+
+## Collections of items that don't inherit from `ScriptableObjectCollectionItem`
+Some scriptable objects that you want to manage may inherit from a Scriptable Object-derived type that you yourself do not manage. Either one from Unity or perhaps from some plugin. This does not stop you from managing those items via a `Scriptable Object Collection`. The SOC system internally manages its items via the `ISOCItem` interface. `ScriptableObjectCollectionItem` in turn implements that interface for an 'out-of-the-box' implementation of SOC functionality.
+
+So if you wish to make a Scriptable Object usable, you need only make your class implement `ISOCItem` and then copy the implementation of that interface from `ScriptableObjectCollectionItem`. Here's an example of that:
+
+```cs
+    public sealed class SomeCustomScriptableObject : ScriptableObject, ISOCItem
+    {
+#region ISOCItem implementation
+        [SerializeField, HideInInspector]
+        private LongGuid guid;
+        LongGuid ISOCItem.GUID
+        {
+            get
+            {
+                if (guid.IsValid())
+                    return guid;
+
+                ((ISOCItem)this).GenerateNewGUID();
+                return guid;
+            }
+        }
+
+        [SerializeField, HideInInspector]
+        private LongGuid collectionGUID;
+        
+        [NonSerialized] private bool hasCachedCollection;
+        [NonSerialized] private ScriptableObjectCollection cachedCollection;
+        public ScriptableObjectCollection Collection
+        {
+            get
+            {
+                if (!hasCachedCollection)
+                {
+                    if (collectionGUID.IsValid())
+                    {
+                        cachedCollection = CollectionsRegistry.Instance.GetCollectionByGUID(collectionGUID);
+                    }
+                    else
+                    {
+                        CollectionsRegistry.Instance.TryGetCollectionFromItemType(GetType(), out cachedCollection);
+                        if (cachedCollection != null)
+                        {
+                            collectionGUID = cachedCollection.GUID;
+                            ObjectUtility.SetDirty(this);
+                        }
+                    }
+
+                    hasCachedCollection = cachedCollection != null;
+                }
+                
+                return cachedCollection;
+            }
+        }
+
+        void ISOCItem.SetCollection(ScriptableObjectCollection collection)
+        {
+            cachedCollection = collection;
+            collectionGUID = cachedCollection.GUID;
+            ObjectUtility.SetDirty(this);
+        }
+
+        void ISOCItem.GenerateNewGUID()
+        {
+            guid = LongGuid.NewGuid();
+            ObjectUtility.SetDirty(this);
+        }
+    }
+#endregion ISOCItem implementation
+```
