@@ -34,6 +34,14 @@ You can generate a static file that will enable you to access any of your collec
 
 For non automatically loaded items, I suggest using the TryGetAccess static generation type, you can define this on the `CollectionRegistry` file, this will provide TryGet methods instead of direct access to the collections itself, I think this helps since those objects can be not loaded in memory, so you are more conscious about it.
 
+## Defining a generic Scriptable Object Collection and having a game-specific collection with static access
+
+Let's say that you have a re-usable animation system that uses SOC items for defining Animation Events. The `AnimationEventConfig` / `AnimationEventConfigCollection` are defined in the generic Animation System submodule or package in their own assembly, and then your game has an `Animation Event Config Collection` asset with game-specific Animation Events defined in it.
+
+How would you set that up? This is a supported use case actually. The nuance lies in the fact that normally you might define the collection type and the static access class in the same assembly, and then have exactly one static access class. Then you can generate the static access as a partial class, and then the syntax for statically accessing an instance becomes something like `AnimationEventConfig.NameOfEvent`.
+
+Because in this case the collection and the static access are generated in _different assemblies_, you cannot make it a partial class because C# doesn't allow partial classes across assemblies. If you then generate the static access with the same name as the collection or collection item, it will cause a name conflict. If you choose a different name (I personally like using a plural version of the item name in this case) then you can statically access using something like `AnimationEventConfigs.NameOfEvent` without any conflicts.
+
 
 ## Dealing with Addressables / AssetBundles
 Any addressable asset that has a reference to a `scriptableObject`, when is bundled a copy of that scriptable object will be created inside of the bundle, so if you are not doing anything fancy with the `scriptableObject` should be fine, but if you are updating references or anything else, I recommend using the indirect reference. When creating a new Collection by the wizard, make sure you let the `Generate Indirect Access` toggle on, and when adding references inside the scriptable objects, make sure you use the `CollectableIndirectReferece` this only store the GUIDs of the target collectable without the actual reference to the object, so avoiding creating a relationship between items and avoiding bundling then together. 
